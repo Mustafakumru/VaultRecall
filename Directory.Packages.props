@@ -6,5 +6,7 @@
     <!-- Npgsql major tracks .NET major: stay on 10.x for net10.0 (11.x drags Microsoft.Extensions.* 11). -->
     <PackageVersion Include="Npgsql" Version="10.0.4" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+    <!-- Test-only: never referenced by src/ projects. -->
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 </Project>

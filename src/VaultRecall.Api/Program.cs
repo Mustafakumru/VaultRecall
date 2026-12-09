@@ -33,6 +33,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 // JWT bearer (HS256/RS256); missing or weak key material aborts startup outside Development.
 builder.Services.AddVaultRecallJwt(builder.Configuration, builder.Environment);
 builder.Services.AddAuthorization();
+// gzip/br/deflate request bodies (sync push). Lazy stream wrapper: the push handler bounds the DECOMPRESSED bytes.
+builder.Services.AddRequestDecompression();
 builder.Services.AddBridgeRateLimiting();
 builder.Services.AddBridgeModule(builder.Configuration, builder.Environment);
 builder.Services.AddSignalR(o => o.EnableDetailedErrors = false)
@@ -42,6 +44,7 @@ var app = builder.Build();
 
 app.UseForwardedHeaders();
 app.UseRouting();
+app.UseRequestDecompression();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -49,6 +52,8 @@ app.UseAuthorization();
 app.MapHealthEndpoints();
 app.MapBridgeEndpoints();
 app.MapBridgeHub();
+app.MapSyncEndpoints();
+app.MapSearchEndpoints();
 
 if (app.Environment.IsDevelopment())
 {
