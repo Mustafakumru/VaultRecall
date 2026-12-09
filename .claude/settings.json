@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env*)",
+      "Read(**/bin/**)",
+      "Read(**/obj/**)",
+      "Read(**/Migrations/*.Designer.cs)",
+      "Read(**/node_modules/**)",
+      "Read(**/.dart_tool/**)"
+    ]
+  }
+}

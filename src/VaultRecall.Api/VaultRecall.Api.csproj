@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\VaultRecall.Shared\VaultRecall.Shared.csproj" />
+    <ProjectReference Include="..\VaultRecall.Modules.Capture\VaultRecall.Modules.Capture.csproj" />
+    <ProjectReference Include="..\VaultRecall.Modules.Bridge\VaultRecall.Modules.Bridge.csproj" />
+    <ProjectReference Include="..\VaultRecall.Modules.Recall\VaultRecall.Modules.Recall.csproj" />
+    <ProjectReference Include="..\VaultRecall.Modules.Billing\VaultRecall.Modules.Billing.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,35 @@
+# .NET Build & EF Core Metadata Bloat
+**/bin/
+**/obj/
+**/TestResults/
+**/Migrations/*.Designer.cs
+**/Migrations/*ModelSnapshot.cs
+
+# Mobile / Web Build & Lockfiles
+node_modules/
+.next/
+dist/
+build/
+.dart_tool/
+ios/Pods/
+ios/.symlinks/
+android/.gradle/
+android/app/build/
+**/*.g.dart
+**/*.freezed.dart
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+pubspec.lock
+Podfile.lock
+
+# Media, Logs & Secrets
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.sqlite
+*.db
+logs/
+.env*
