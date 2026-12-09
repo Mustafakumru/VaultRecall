@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
 using VaultRecall.Modules.Bridge;
 using VaultRecall.Shared.Net;
+using VaultRecall.Shared.Security;
 
 namespace VaultRecall.Api.Endpoints;
 
@@ -76,8 +77,8 @@ internal static class BridgeEndpoints
         IHubContext<BridgeHub, IBridgeClient> hub,
         TimeProvider time)
     {
-        var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (string.IsNullOrEmpty(userId))
+        var userId = user.GetUserId();
+        if (userId is null)
         {
             return Results.Unauthorized();
         }

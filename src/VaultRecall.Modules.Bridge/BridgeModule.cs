@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -34,6 +35,9 @@ public static class BridgeModule
 
         services.AddSignalR()
             .AddHubOptions<BridgeHub>(o => o.MaximumReceiveMessageSize = BridgeLimits.MaxHubMessageBytes);
+
+        // SignalR registers its default (NameIdentifier-based) provider with TryAdd; replace it with the sub-claim one.
+        services.Replace(ServiceDescriptor.Singleton<IUserIdProvider, SubClaimUserIdProvider>());
 
         return services;
     }

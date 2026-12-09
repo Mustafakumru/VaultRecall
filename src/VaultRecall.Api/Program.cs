@@ -30,18 +30,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
     o.KnownIPNetworks.Add(System.Net.IPNetwork.Parse("192.168.0.0/16"));
 });
 
-// Dev-only header scheme; production token auth (JWT) is a separate task.
-if (builder.Environment.IsDevelopment())
-{
-    builder.Services.AddAuthentication(DevHeaderAuthenticationHandler.SchemeName)
-        .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, DevHeaderAuthenticationHandler>(
-            DevHeaderAuthenticationHandler.SchemeName, null);
-}
-else
-{
-    builder.Services.AddAuthentication();
-}
-
+// JWT bearer (HS256/RS256); missing or weak key material aborts startup outside Development.
+builder.Services.AddVaultRecallJwt(builder.Configuration, builder.Environment);
 builder.Services.AddAuthorization();
 builder.Services.AddBridgeRateLimiting();
 builder.Services.AddBridgeModule(builder.Configuration, builder.Environment);
@@ -59,5 +49,10 @@ app.UseAuthorization();
 app.MapHealthEndpoints();
 app.MapBridgeEndpoints();
 app.MapBridgeHub();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapDevTokenEndpoints(); // route does not exist at all in other environments -> 404
+}
 
 app.Run();
