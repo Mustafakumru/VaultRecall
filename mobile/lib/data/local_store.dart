@@ -58,6 +58,32 @@ class SyncEntity {
       };
 }
 
+/// One captured page ready to persist: [ocrBlocks] are already normalized `{t, b: [x, y, w, h]}` maps.
+class ScannedPage {
+  const ScannedPage({required this.localImagePath, required this.ocrRawText, required this.ocrBlocks});
+
+  final String localImagePath;
+  final String ocrRawText;
+  final List<Map<String, Object?>> ocrBlocks;
+}
+
+class DocumentSummary {
+  const DocumentSummary(this.id, this.title, this.pageCount);
+
+  final String id;
+  final String title;
+  final int pageCount;
+}
+
+class PageRecord {
+  const PageRecord(this.id, this.pageIndex, this.ocrRawText, this.localImagePath);
+
+  final String id;
+  final int pageIndex;
+  final String ocrRawText;
+  final String? localImagePath;
+}
+
 class OutboxMutation {
   const OutboxMutation(this.mutationId, this.entityType, this.entityId, this.hlcTs, this.payload);
 
@@ -147,6 +173,41 @@ class LocalStore {
       return id;
     });
   }
+
+  /// A scanned document with all its pages in ONE transaction (document + N pages + outbox rows): a crash mid-way
+  /// leaves nothing behind. Returns the document id.
+  Future<String> createScannedDocument(String title, List<ScannedPage> pages, {String category = 'general'}) {
+    final docId = _ids.next();
+    return _db.transaction((txn) async {
+      await _write(txn, SyncEntity.document, docId, {'title': title, 'doc_category': category, 'page_count': pages.length});
+      for (var i = 0; i < pages.length; i++) {
+        final p = pages[i];
+        await _write(txn, SyncEntity.page, _ids.next(), {
+          'document_id': docId,
+          'page_index': i,
+          'ocr_raw_text': p.ocrRawText,
+          'ocr_blocks_json': jsonEncode(p.ocrBlocks),
+          'local_image_path': p.localImagePath,
+        });
+      }
+      return docId;
+    });
+  }
+
+  /// Live documents, newest first (UUIDv7 ids are time-ordered, updated_at is the fixed-width UTC string).
+  Future<List<DocumentSummary>> listDocuments() async => [
+        for (final r in await _db.rawQuery('''
+SELECT id, title, page_count, updated_at FROM documents WHERE deleted_at IS NULL ORDER BY updated_at DESC, id DESC'''))
+          DocumentSummary(r['id']! as String, r['title']! as String, r['page_count']! as int),
+      ];
+
+  Future<List<PageRecord>> listPages(String documentId) async => [
+        for (final r in await _db.rawQuery('''
+SELECT id, page_index, ocr_raw_text, local_image_path FROM document_pages
+ WHERE document_id = ? AND deleted_at IS NULL ORDER BY page_index''', [documentId]))
+          PageRecord(r['id']! as String, r['page_index']! as int, r['ocr_raw_text']! as String,
+              r['local_image_path'] as String?),
+      ];
 
   /// Card or alert + its schedule. `deadlineDueAt` != null => fixed_date schedule (bypasses FSRS).
   Future<String> createItem({

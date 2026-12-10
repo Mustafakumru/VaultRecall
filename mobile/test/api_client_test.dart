@@ -84,4 +84,31 @@ void main() {
     expect(await tokens.read(), isNull);
     expect(api.isSignedIn, isFalse);
   });
+
+  test('dev sign-in: no refresh token, so a 401 signs out without calling /auth/refresh', () async {
+    final paths = <String>[];
+    var signedOut = 0;
+    final tokens = MemoryTokenStore();
+    final api = ApiClient(
+      baseUri: Uri.parse('http://10.0.2.2:5080/'),
+      tokens: tokens,
+      onSignedOut: () => signedOut++,
+      client: MockClient((req) async {
+        paths.add(req.url.path);
+        return req.url.path == '/api/v1/dev/token'
+            ? http.Response(jsonEncode({'access_token': 'dev', 'token_type': 'Bearer', 'user_id': 'dev-user'}), 200)
+            : http.Response('', 401);
+      }),
+    );
+
+    final session = await api.signInDev();
+    expect(session.userId, 'dev-user');
+    expect(await api.currentAccessToken(), 'dev');
+
+    final res = await api.send('GET', '/api/v1/me/entitlements');
+    expect(res.statusCode, 401);
+    expect(paths, ['/api/v1/dev/token', '/api/v1/me/entitlements']);
+    expect(signedOut, 1);
+    expect(await tokens.read(), isNull);
+  });
 }

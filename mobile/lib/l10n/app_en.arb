@@ -2,20 +2,98 @@
   "@@locale": "en",
   "appTitle": "VaultRecall",
   "homeDueCount": "{count, plural, =0{Nothing due} =1{1 card due} other{{count} cards due}}",
-  "@homeDueCount": { "placeholders": { "count": { "type": "int" } } },
+  "@homeDueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "homePendingChanges": "{count, plural, =0{All changes synced} =1{1 change waiting to sync} other{{count} changes waiting to sync}}",
-  "@homePendingChanges": { "placeholders": { "count": { "type": "int" } } },
+  "@homePendingChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncNow": "Sync now",
   "syncInProgress": "Syncing…",
   "syncDone": "Sync complete",
   "syncOffline": "You are offline. Changes are saved on this device.",
   "syncSignedOut": "Session expired. Please sign in again.",
   "syncQuotaBlocked": "{count, plural, =1{1 change exceeds the free plan limit} other{{count} changes exceed the free plan limit}}",
-  "@syncQuotaBlocked": { "placeholders": { "count": { "type": "int" } } },
+  "@syncQuotaBlocked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ratingAgain": "Again",
   "ratingHard": "Hard",
   "ratingGood": "Good",
   "ratingEasy": "Easy",
   "deadlineSnooze": "Snooze 3 days",
-  "deadlineMarkDone": "Mark done"
+  "deadlineMarkDone": "Mark done",
+  "homeEmpty": "No documents yet. Scan your first page.",
+  "scanNew": "New scan",
+  "scanDefaultTitle": "Scan {date}",
+  "@scanDefaultTitle": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "scanFailed": "The scan could not be saved. Please try again.",
+  "docPageCount": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@docPageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "docUntitled": "Untitled document",
+  "pageTitle": "Page {number}",
+  "@pageTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "pageNoText": "No text was found on this page.",
+  "pageSendToPc": "Send to PC (QR)",
+  "bridgeScanTitle": "Scan the QR code on your PC",
+  "bridgeScanHint": "Open the /qr page on your computer and point the camera at the code.",
+  "bridgeConnecting": "Connecting to your PC…",
+  "bridgeConnected": "Connected to your PC",
+  "bridgeSendText": "Send OCR text to PC",
+  "bridgeSendFile": "Send image to PC",
+  "bridgeTextSent": "Text sent to your PC.",
+  "bridgeFileSent": "Image sent to your PC.",
+  "bridgeScanAgain": "Scan again",
+  "bridgeErrRoomNotFound": "This QR code has expired. Refresh the page on your PC and scan again.",
+  "bridgeErrRoomClaimed": "This QR code is already paired with another phone.",
+  "bridgeErrTextEmpty": "There is no text to send.",
+  "bridgeErrTextTooLarge": "The text is larger than 64 KB. Send the image instead.",
+  "bridgeErrBatchCredit": "The free plan sends one file per session. Watch a short ad or upgrade to Pro to send more.",
+  "bridgeErrUploadQuota": "This session's upload limit is reached. Scan a new QR code.",
+  "bridgeErrSignedOut": "Please sign in to use the PC bridge.",
+  "bridgeErrUpload": "Upload failed. Check your connection and try again.",
+  "bridgeErrOffline": "Could not reach the server. Check your connection.",
+  "bridgeErrGeneric": "Something went wrong. Please try again.",
+  "devSignIn": "Developer sign-in",
+  "devSignedIn": "Signed in as {userId}",
+  "@devSignedIn": {
+    "placeholders": {
+      "userId": {
+        "type": "String"
+      }
+    }
+  },
+  "devSignInFailed": "Developer sign-in failed. Is the API running in Development mode?"
 }
