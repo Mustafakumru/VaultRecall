@@ -17,6 +17,7 @@ const en = {
   'qr.hint': 'Open VaultRecall on your phone and tap “Send to PC”.',
   'qr.alt': 'Pairing QR code',
   'qr.expiresIn': 'Expires in {time}',
+  'qr.timeLeft': 'time left',
   'qr.pairedHint': 'Paired. Send text or files from your phone; they appear below.',
   'qr.expired': 'This QR code has expired.',
   'qr.disconnected': 'Connection to the server was lost.',
@@ -27,7 +28,9 @@ const en = {
   'error.network': 'Could not reach the server.',
 
   'inbox.title': 'Received',
-  'inbox.empty': 'Nothing received yet.',
+  'inbox.emptyTitle': 'Nothing received yet',
+  'inbox.emptyBody': 'Send text or a file from your phone; it appears here instantly.',
+  'inbox.count': '{count} items',
   'inbox.keptHint': 'Items stay here until you close this tab.',
   'text.copy': 'Copy OCR Text',
   'text.copied': 'Copied',
@@ -37,6 +40,9 @@ const en = {
   'file.blocked': 'Unsafe link blocked',
   'file.linkValidUntil': 'Link valid until {time}',
   'time.receivedAt': 'Received {time}',
+  'item.new': 'New',
+  'item.text': 'Text',
+  'item.file': 'File',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -60,6 +66,7 @@ const tr: Dictionary = {
   'qr.hint': 'Telefonunuzda VaultRecall’u açın ve “PC’ye Gönder”e dokunun.',
   'qr.alt': 'Eşleştirme QR kodu',
   'qr.expiresIn': '{time} içinde sona erer',
+  'qr.timeLeft': 'kalan süre',
   'qr.pairedHint': 'Eşleşti. Telefonunuzdan metin veya dosya gönderin; aşağıda görünecek.',
   'qr.expired': 'Bu QR kodunun süresi doldu.',
   'qr.disconnected': 'Sunucu bağlantısı koptu.',
@@ -70,7 +77,9 @@ const tr: Dictionary = {
   'error.network': 'Sunucuya ulaşılamadı.',
 
   'inbox.title': 'Gelenler',
-  'inbox.empty': 'Henüz bir şey gelmedi.',
+  'inbox.emptyTitle': 'Henüz bir şey gelmedi',
+  'inbox.emptyBody': 'Telefonunuzdan metin veya dosya gönderin; burada anında görünür.',
+  'inbox.count': '{count} öğe',
   'inbox.keptHint': 'Öğeler bu sekmeyi kapatana kadar burada kalır.',
   'text.copy': 'OCR Metnini Kopyala',
   'text.copied': 'Kopyalandı',
@@ -80,6 +89,9 @@ const tr: Dictionary = {
   'file.blocked': 'Güvensiz bağlantı engellendi',
   'file.linkValidUntil': 'Bağlantı {time} saatine kadar geçerli',
   'time.receivedAt': '{time} alındı',
+  'item.new': 'Yeni',
+  'item.text': 'Metin',
+  'item.file': 'Dosya',
 };
 
 export type Lang = 'en' | 'tr';
