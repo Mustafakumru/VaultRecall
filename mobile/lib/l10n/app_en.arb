@@ -1,0 +1,21 @@
+{
+  "@@locale": "en",
+  "appTitle": "VaultRecall",
+  "homeDueCount": "{count, plural, =0{Nothing due} =1{1 card due} other{{count} cards due}}",
+  "@homeDueCount": { "placeholders": { "count": { "type": "int" } } },
+  "homePendingChanges": "{count, plural, =0{All changes synced} =1{1 change waiting to sync} other{{count} changes waiting to sync}}",
+  "@homePendingChanges": { "placeholders": { "count": { "type": "int" } } },
+  "syncNow": "Sync now",
+  "syncInProgress": "Syncing…",
+  "syncDone": "Sync complete",
+  "syncOffline": "You are offline. Changes are saved on this device.",
+  "syncSignedOut": "Session expired. Please sign in again.",
+  "syncQuotaBlocked": "{count, plural, =1{1 change exceeds the free plan limit} other{{count} changes exceed the free plan limit}}",
+  "@syncQuotaBlocked": { "placeholders": { "count": { "type": "int" } } },
+  "ratingAgain": "Again",
+  "ratingHard": "Hard",
+  "ratingGood": "Good",
+  "ratingEasy": "Easy",
+  "deadlineSnooze": "Snooze 3 days",
+  "deadlineMarkDone": "Mark done"
+}
