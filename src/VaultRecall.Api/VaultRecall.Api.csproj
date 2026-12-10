@@ -7,6 +7,10 @@
     <ProjectReference Include="..\VaultRecall.Modules.Billing\VaultRecall.Modules.Billing.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Migrations ship inside the assembly: no path assumptions in containers. Runner orders by name. -->
+    <EmbeddedResource Include="..\..\db\migrations\*.sql" LogicalName="migrations/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Npgsql" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
   </ItemGroup>

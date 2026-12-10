@@ -1,7 +1,7 @@
 using System.Globalization;
 using Microsoft.Extensions.Logging;
 
-namespace VaultRecall.Modules.Bridge.Storage;
+namespace VaultRecall.Shared.Storage;
 
 /// <summary>
 /// Development-only stand-in used when no R2 section is configured. Produces deterministic, non-routable

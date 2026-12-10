@@ -1,10 +1,15 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.HttpOverrides;
 using Npgsql;
 using VaultRecall.Api.Auth;
+using VaultRecall.Api.Database;
 using VaultRecall.Api.Endpoints;
+using VaultRecall.Api.Jobs;
+using VaultRecall.Modules.Billing.Entitlements;
 using VaultRecall.Modules.Bridge;
+using VaultRecall.Shared.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +20,10 @@ var pgConnectionString = builder.Configuration.GetConnectionString("Postgres")
 builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(pgConnectionString));
 
 builder.Services.ConfigureHttpJsonOptions(o =>
-    o.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower);
+{
+    o.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower));
+});
 
 // Trust X-Forwarded-* only from Caddy: loopback or Docker bridge networks, exactly one hop.
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
@@ -36,11 +44,34 @@ builder.Services.AddAuthorization();
 // gzip/br/deflate request bodies (sync push). Lazy stream wrapper: the push handler bounds the DECOMPRESSED bytes.
 builder.Services.AddRequestDecompression();
 builder.Services.AddBridgeRateLimiting();
+builder.Services.AddObjectStorage(builder.Configuration, builder.Environment);
 builder.Services.AddBridgeModule(builder.Configuration, builder.Environment);
+builder.Services.AddBillingModule(builder.Configuration);
+builder.Services.AddSingleton<MigrationRunner>();
+
+// Durable job queue (PostgreSQL, lease-based). Jobs:Enabled=false keeps an instance API-only.
+builder.Services.AddSingleton<JobQueue>();
+builder.Services.AddSingleton<IJobHandler, PurgeSyncDedupHandler>();
+if (builder.Configuration.GetValue("Jobs:Enabled", true))
+{
+    builder.Services.AddHostedService<JobQueueWorker>();
+    builder.Services.AddHostedService<MaintenanceScheduler>();
+}
 builder.Services.AddSignalR(o => o.EnableDetailedErrors = false)
     .AddJsonProtocol(o => o.PayloadSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower);
 
 var app = builder.Build();
+
+// Schema first: `--migrate` applies migrations and exits (deploy step); otherwise migrate on startup unless disabled.
+var migrateOnly = args.Contains("--migrate", StringComparer.Ordinal);
+if (migrateOnly || app.Configuration.GetValue("Database:MigrateOnStartup", true))
+{
+    await app.Services.GetRequiredService<MigrationRunner>().RunAsync(CancellationToken.None);
+    if (migrateOnly)
+    {
+        return;
+    }
+}
 
 app.UseForwardedHeaders();
 app.UseRouting();
@@ -54,10 +85,12 @@ app.MapBridgeEndpoints();
 app.MapBridgeHub();
 app.MapSyncEndpoints();
 app.MapSearchEndpoints();
+app.MapPageImageEndpoints();
+app.MapCaptureEndpoints();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapDevTokenEndpoints(); // route does not exist at all in other environments -> 404
 }
 
-app.Run();
+await app.RunAsync();

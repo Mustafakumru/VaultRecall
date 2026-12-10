@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace VaultRecall.Modules.Bridge.Storage;
+namespace VaultRecall.Shared.Storage;
 
 public sealed partial class R2Options
 {

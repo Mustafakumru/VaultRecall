@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Options;
 
-namespace VaultRecall.Modules.Bridge.Storage;
+namespace VaultRecall.Shared.Storage;
 
 /// <summary>
 /// Dependency-free AWS Signature V4 query-string presigner for Cloudflare R2 (S3-compatible, region "auto").

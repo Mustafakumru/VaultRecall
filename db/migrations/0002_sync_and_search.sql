@@ -1,3 +1,4 @@
+-- vr:applied-if: SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'documents' AND column_name = 'server_version')
 -- 0002_sync_and_search.sql — HLC delta-sync batch upsert, commit-ordered pull cursor, hybrid fuzzy OCR search.
 --
 -- Pull cursor = per-user server_version, NOT hlc_ts: a device that was offline for days pushes rows with OLD hlc_ts
@@ -6,7 +7,6 @@
 -- pushes: per-user server_version order == commit order, so "server_version > cursor" never skips a row.
 -- hlc_ts stays the Last-Write-Wins comparator.
 
-BEGIN;
 
 -- JWT carries only `sub`; the first push provisions the user row without an email (unique index ignores NULLs).
 ALTER TABLE public.users ALTER COLUMN email DROP NOT NULL;
@@ -323,5 +323,3 @@ BEGIN
       FROM page pg
      ORDER BY pg.score DESC, pg.id DESC;
 END $$;
-
-COMMIT;

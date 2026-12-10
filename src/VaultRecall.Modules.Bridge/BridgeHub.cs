@@ -1,7 +1,7 @@
 using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using VaultRecall.Modules.Bridge.Storage;
+using VaultRecall.Shared.Storage;
 using VaultRecall.Shared.Ids;
 
 namespace VaultRecall.Modules.Bridge;

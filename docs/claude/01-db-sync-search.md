@@ -50,6 +50,10 @@
 - **Pull (`GET /api/v1/sync/pull?after_version=0&limit=500`):** Keyset query across synced tables returning rows where `user_id = @uid AND server_version > @after_version ORDER BY server_version ASC LIMIT 500`, plus `next_after_version` and `has_more`. `hlc_ts` remains the LWW comparator only.
 
 ## 5. Durable Job Queue Pattern
-- Workers poll `background_jobs` with:
-  `SELECT * FROM background_jobs WHERE status = 'pending' AND run_at <= NOW() ORDER BY run_at LIMIT 10 FOR UPDATE SKIP LOCKED;`
+- Workers CLAIM (lease) with `FOR UPDATE SKIP LOCKED` instead of holding row locks while running:
+  `WITH c AS (SELECT id FROM background_jobs WHERE status = 'pending' AND run_at <= now() ORDER BY run_at LIMIT 10 FOR UPDATE SKIP LOCKED) UPDATE background_jobs j SET status = 'processing', attempts = attempts + 1, locked_at = now() FROM c WHERE j.id = c.id RETURNING ...;`
+  - Complete = `DELETE`, fail = backoff retry (`failed` after 5 attempts); both fenced on `(id, status = 'processing', attempts = claimed)`. Leases older than 10 min are reaped to `pending`.
+  - `dedupe_key` + partial unique index => at most one active job per key (periodic singletons such as `purge_sync_dedup`, every 6 h).
+  - `/health` is degraded when the oldest DUE pending job waits > 5 min.
+- Schema changes ship only as `db/migrations/NNNN_*.sql` (embedded, applied by the API's `MigrationRunner` under `pg_advisory_lock`, tracked in `schema_migrations` with LF-normalized SHA-256; never edit an applied file).
 - Used for: FCM push notification digests (morning FSRS + warranty alerts), expired R2 orphan cleanup, account deletion purges.

@@ -8,6 +8,7 @@ using NpgsqlTypes;
 using VaultRecall.Api.Http;
 using VaultRecall.Shared.Clock;
 using VaultRecall.Shared.Security;
+using VaultRecall.Shared.Storage;
 
 namespace VaultRecall.Api.Endpoints;
 
@@ -125,7 +126,7 @@ internal static class SyncEndpoints
         for (var i = 0; i < mutations.Count; i++)
         {
             var m = mutations[i];
-            var error = Validate(m, maxWallMs);
+            var error = Validate(m, userId, maxWallMs);
             if (error is null)
             {
                 accepted.Add((i, m!));
@@ -152,7 +153,7 @@ internal static class SyncEndpoints
         return Results.Ok(new PushResponse(results));
     }
 
-    private static string? Validate(Mutation? m, long maxWallMs)
+    private static string? Validate(Mutation? m, Guid userId, long maxWallMs)
     {
         if (m is null || m.MutationId == Guid.Empty)
         {
@@ -179,7 +180,21 @@ internal static class SyncEndpoints
             return "hlc_ts_in_future";
         }
 
-        return m.Payload.ValueKind == JsonValueKind.Object ? null : "payload_must_be_object";
+        if (m.Payload.ValueKind != JsonValueKind.Object)
+        {
+            return "payload_must_be_object";
+        }
+
+        // Mirrors ck_pages_r2_key_owner: a page may only reference users/{caller}/pages/{page_id}.webp.
+        if (m.EntityType == "document_page"
+            && m.Payload.TryGetProperty("r2_object_key", out var key)
+            && key.ValueKind != JsonValueKind.Null
+            && (key.ValueKind != JsonValueKind.String || !ObjectKeys.IsPageImageKey(key.GetString(), userId, m.EntityId)))
+        {
+            return "r2_object_key_invalid";
+        }
+
+        return null;
     }
 
     private static async Task ApplyAsync(

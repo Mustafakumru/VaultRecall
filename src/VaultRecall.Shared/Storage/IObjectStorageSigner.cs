@@ -1,4 +1,4 @@
-namespace VaultRecall.Modules.Bridge.Storage;
+namespace VaultRecall.Shared.Storage;
 
 /// <summary>A presigned URL plus the exact headers the client must send for the signature to verify.</summary>
 public sealed record PresignedUrl(Uri Url, string Method, IReadOnlyDictionary<string, string> RequiredHeaders, DateTimeOffset ExpiresAt);
