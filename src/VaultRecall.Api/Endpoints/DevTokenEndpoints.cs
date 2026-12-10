@@ -1,10 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.JsonWebTokens;
-using Microsoft.IdentityModel.Tokens;
 using VaultRecall.Api.Auth;
-using VaultRecall.Shared.Ids;
 using VaultRecall.Shared.Security;
 
 namespace VaultRecall.Api.Endpoints;
@@ -23,11 +19,7 @@ internal static class DevTokenEndpoints
     }
 
     private static IResult IssueToken(
-        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] DevTokenRequest? request,
-        IOptions<JwtOptions> options,
-        JwtKeys keys,
-        UuidV7Generator ids,
-        TimeProvider time)
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] DevTokenRequest? request, AccessTokenIssuer issuer)
     {
         var userId = request?.UserId ?? DefaultTestUserId;
         if (!UserClaims.IsValidUserId(userId))
@@ -38,32 +30,8 @@ internal static class DevTokenEndpoints
                 detail: $"user_id must be 1-{UserClaims.MaxUserIdLength} chars without whitespace.");
         }
 
-        if (keys.DevSigningCredentials is null)
-        {
-            return Results.Problem(
-                statusCode: StatusCodes.Status409Conflict,
-                title: "dev.signing_unavailable",
-                detail: "RS256 mode holds only the public key; issue tokens from the identity provider.");
-        }
-
-        var now = time.GetUtcNow();
-        var expiresAt = now + Lifetime;
-        var token = new JsonWebTokenHandler { SetDefaultTimesOnTokenCreation = false }.CreateToken(new SecurityTokenDescriptor
-        {
-            Issuer = options.Value.Issuer,
-            Audience = options.Value.Audience,
-            IssuedAt = now.UtcDateTime,
-            NotBefore = now.UtcDateTime,
-            Expires = expiresAt.UtcDateTime,
-            SigningCredentials = keys.DevSigningCredentials,
-            Claims = new Dictionary<string, object>(2)
-            {
-                [UserClaims.UserId] = userId,
-                [JwtRegisteredClaimNames.Jti] = ids.NewGuid().ToString(),
-            },
-        });
-
-        return Results.Ok(new DevTokenResponse(token, "Bearer", expiresAt, userId));
+        var token = issuer.Issue(userId, Lifetime);
+        return Results.Ok(new DevTokenResponse(token.Token, "Bearer", token.ExpiresAt, userId));
     }
 
     private sealed record DevTokenRequest(string? UserId);
