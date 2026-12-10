@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <!-- SignalR, IMemoryCache, Options & Authorization come from the shared framework: zero extra NuGet packages. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\VaultRecall.Shared\VaultRecall.Shared.csproj" />
   </ItemGroup>
 </Project>

@@ -1,6 +1,6 @@
 # Local development only: PostgreSQL 17 bound to loopback.
-# db/migrations/*.sql run automatically ONLY on first start (empty volume).
-# Re-init: docker compose -f docker-compose.dev.yml down -v
+# Schema is owned by the API's MigrationRunner (db/migrations embedded; runs on startup or `--migrate`).
+# Re-init: docker compose -f docker-compose.dev.yml down -v, then start the API.
 name: vaultrecall-dev
 
 services:
@@ -20,10 +20,9 @@ services:
       -c max_connections=50
       -c timezone=UTC
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./db/migrations:/docker-entrypoint-initdb.d:ro
     mem_limit: 512m
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]

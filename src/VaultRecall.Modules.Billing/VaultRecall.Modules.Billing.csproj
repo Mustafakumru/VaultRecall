@@ -1,5 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <!-- Options/DI/Hosting/HttpClientFactory from the shared framework: zero extra NuGet packages beyond Npgsql. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\VaultRecall.Shared\VaultRecall.Shared.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="VaultRecall.Modules.Billing.Tests" />
   </ItemGroup>
 </Project>

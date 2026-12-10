@@ -6,7 +6,7 @@
 - Soft deletes only (`deleted_at TIMESTAMPTZ NULL`) on synced entities so offline clients receive tombstones during pull sync.
 
 ## 2. Core Table Contracts
-- `users`: `id (uuid PK)`, `email`, `tier ('free'|'pro')`, `tier_expires_at`, `storage_used_bytes`, `created_at`.
+- `users`: `id (uuid PK)`, `email (NULL until known; first sync push auto-provisions the row from JWT sub)`, `sync_version (bigint, per-user pull counter)`, `tier ('free'|'pro')`, `tier_expires_at`, `storage_used_bytes`, `created_at`.
 - `documents`: `id (uuid PK)`, `user_id (uuid FK)`, `title`, `doc_category ('study'|'office'|'receipt'|'general')`, `page_count (smallint)`, `hlc_ts (varchar(48))`, `updated_at`, `deleted_at`.
 - `document_pages`:
   - `id (uuid PK)`, `document_id (uuid FK)`, `user_id (uuid FK)`, `page_index (smallint)`
@@ -34,11 +34,11 @@
 
 ## 3. Critical Indexes & Fuzzy OCR Search Strategy
 - **Due Items Hot Path:** `CREATE INDEX ix_reviews_user_due ON review_schedules (user_id, next_due_at) WHERE fsrs_state >= 0;`
-- **Sync Pull Cursor:** `CREATE INDEX ix_docs_sync ON documents (user_id, hlc_ts);` (replicate on `document_pages`, `knowledge_items`, `review_schedules`).
+- **Sync Pull Cursor:** `CREATE INDEX ix_docs_pull ON documents (user_id, server_version);` (replicate on `document_pages`, `knowledge_items`, `review_schedules`). `server_version` is assigned from `users.sync_version` under the user's row lock in `fn_apply_sync_batch` => per-user commit order. NEVER page by `hlc_ts`: late offline pushes carry old HLCs and would be skipped (migration 0002).
 - **Hybrid OCR Search (Handles OCR typos like `Fatvra` instead of `Fatura`):**
   1. `CREATE INDEX ix_pages_fts ON document_pages USING GIN (ocr_search_vec);`
   2. `CREATE INDEX ix_pages_trgm ON document_pages USING GIN (ocr_raw_text gin_trgm_ops);`
-  - **Query Pattern (`fn_search_pages` PL/pgSQL):** Always filter by `user_id = p_user_id AND deleted_at IS NULL` first. Execute fast `ocr_search_vec @@ websearch_to_tsquery('simple', unaccent(p_query))` UNION fallback `ocr_raw_text % p_query` (similarity threshold `0.28`), rank by `(ts_rank * 2.0 + word_similarity(p_query, ocr_raw_text))`, return top 30 with keyset pagination and highlighted snippet.
+  - **Query Pattern (`fn_search_pages` PL/pgSQL):** Always filter by `user_id = p_user_id AND deleted_at IS NULL` first. Execute fast `ocr_search_vec @@ websearch_to_tsquery('simple', unaccent(p_query))` UNION fallback `ocr_raw_text %> p_query` (= `word_similarity(p_query, ocr_raw_text) >= 0.28`, set via the function's `SET pg_trgm.word_similarity_threshold`; indexed column on the left so `ix_pages_trgm` serves it; whole-string `%` never matches a short query against a page), rank by `(ts_rank * 2.0 + word_similarity(p_query, ocr_raw_text))`, return top 30 with keyset pagination and highlighted snippet.
 
 ## 4. HLC Offline Delta-Sync Protocol (`PL/pgSQL` Batch Upsert)
 - Format of `hlc_ts`: `{13_digit_epoch_ms}-{4_hex_counter}-{8_char_device_id}` (lexicographically sortable).
@@ -47,9 +47,13 @@
   - Step 1: Insert `mutation_id` into `sync_mutations_dedup ON CONFLICT DO NOTHING`; if conflict, skip (idempotent retry).
   - Step 2: `INSERT ... ON CONFLICT (id) DO UPDATE ... WHERE excluded.hlc_ts > target.hlc_ts` (strict HLC Last-Write-Wins per entity).
   - Step 3: For `review_schedules`, if client pushes a review log event, compute or accept updated FSRS state only if `excluded.hlc_ts` is newer.
-- **Pull (`GET /api/v1/sync/pull?after_hlc=...&limit=500`):** Keyset query across synced tables returning rows where `user_id = @uid AND hlc_ts > @after_hlc ORDER BY hlc_ts ASC LIMIT 500`, plus `has_more` flag.
+- **Pull (`GET /api/v1/sync/pull?after_version=0&limit=500`):** Keyset query across synced tables returning rows where `user_id = @uid AND server_version > @after_version ORDER BY server_version ASC LIMIT 500`, plus `next_after_version` and `has_more`. `hlc_ts` remains the LWW comparator only.
 
 ## 5. Durable Job Queue Pattern
-- Workers poll `background_jobs` with:
-  `SELECT * FROM background_jobs WHERE status = 'pending' AND run_at <= NOW() ORDER BY run_at LIMIT 10 FOR UPDATE SKIP LOCKED;`
+- Workers CLAIM (lease) with `FOR UPDATE SKIP LOCKED` instead of holding row locks while running:
+  `WITH c AS (SELECT id FROM background_jobs WHERE status = 'pending' AND run_at <= now() ORDER BY run_at LIMIT 10 FOR UPDATE SKIP LOCKED) UPDATE background_jobs j SET status = 'processing', attempts = attempts + 1, locked_at = now() FROM c WHERE j.id = c.id RETURNING ...;`
+  - Complete = `DELETE`, fail = backoff retry (`failed` after 5 attempts); both fenced on `(id, status = 'processing', attempts = claimed)`. Leases older than 10 min are reaped to `pending`.
+  - `dedupe_key` + partial unique index => at most one active job per key (periodic singletons such as `purge_sync_dedup`, every 6 h).
+  - `/health` is degraded when the oldest DUE pending job waits > 5 min.
+- Schema changes ship only as `db/migrations/NNNN_*.sql` (embedded, applied by the API's `MigrationRunner` under `pg_advisory_lock`, tracked in `schema_migrations` with LF-normalized SHA-256; never edit an applied file).
 - Used for: FCM push notification digests (morning FSRS + warranty alerts), expired R2 orphan cleanup, account deletion purges.
