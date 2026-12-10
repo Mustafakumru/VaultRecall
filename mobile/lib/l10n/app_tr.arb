@@ -1,0 +1,18 @@
+{
+  "@@locale": "tr",
+  "appTitle": "VaultRecall",
+  "homeDueCount": "{count, plural, =0{Tekrar edilecek kart yok} other{{count} kart tekrar bekliyor}}",
+  "homePendingChanges": "{count, plural, =0{Tüm değişiklikler eşitlendi} other{{count} değişiklik eşitlenmeyi bekliyor}}",
+  "syncNow": "Şimdi eşitle",
+  "syncInProgress": "Eşitleniyor…",
+  "syncDone": "Eşitleme tamamlandı",
+  "syncOffline": "Çevrimdışısınız. Değişiklikler bu cihazda saklandı.",
+  "syncSignedOut": "Oturum süresi doldu. Lütfen yeniden giriş yapın.",
+  "syncQuotaBlocked": "{count, plural, other{{count} değişiklik ücretsiz plan sınırını aşıyor}}",
+  "ratingAgain": "Unuttum",
+  "ratingHard": "Zor",
+  "ratingGood": "İyi",
+  "ratingEasy": "Kolay",
+  "deadlineSnooze": "3 gün ertele",
+  "deadlineMarkDone": "Tamamlandı"
+}

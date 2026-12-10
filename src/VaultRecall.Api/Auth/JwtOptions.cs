@@ -5,9 +5,10 @@ using Microsoft.IdentityModel.Tokens;
 namespace VaultRecall.Api.Auth;
 
 /// <summary>
-/// Bound from the "Jwt" section (env: Jwt__Issuer, Jwt__Audience, Jwt__Algorithm, Jwt__SigningKey, Jwt__PublicKeyPem).
-/// HS256: <see cref="SigningKey"/> is Base64 of >= 32 random bytes. RS256: <see cref="PublicKeyPem"/> is a >= 2048-bit
-/// RSA public key; the private key never lives on the API host.
+/// Bound from the "Jwt" section (env: Jwt__Issuer, Jwt__Audience, Jwt__Algorithm, Jwt__SigningKey, Jwt__PrivateKeyPem,
+/// Jwt__PublicKeyPem). The API issues access tokens itself (auth endpoints), so it must be able to sign:
+/// HS256: <see cref="SigningKey"/> is Base64 of >= 32 random bytes. RS256: <see cref="PrivateKeyPem"/> is a >= 2048-bit
+/// RSA private key; an optional <see cref="PublicKeyPem"/> must then be its public half (rotation sanity check).
 /// </summary>
 internal sealed class JwtOptions
 {
@@ -19,6 +20,7 @@ internal sealed class JwtOptions
     public string Audience { get; set; } = "";
     public string Algorithm { get; set; } = SecurityAlgorithms.HmacSha256;
     public string? SigningKey { get; set; }
+    public string? PrivateKeyPem { get; set; }
     public string? PublicKeyPem { get; set; }
 
     public bool IsSymmetric => string.Equals(Algorithm, SecurityAlgorithms.HmacSha256, StringComparison.Ordinal);
@@ -63,43 +65,79 @@ internal sealed class JwtOptions
 
         if (string.Equals(Algorithm, SecurityAlgorithms.RsaSha256, StringComparison.Ordinal))
         {
-            if (string.IsNullOrWhiteSpace(PublicKeyPem))
+            if (string.IsNullOrWhiteSpace(PrivateKeyPem))
             {
-                error = "Jwt:PublicKeyPem is required for RS256.";
+                error = "Jwt:PrivateKeyPem is required for RS256 (the API signs its own access tokens).";
                 return null;
             }
 
-            if (PublicKeyPem.Contains("PRIVATE KEY", StringComparison.Ordinal))
+            if (PublicKeyPem?.Contains("PRIVATE KEY", StringComparison.Ordinal) == true)
             {
-                error = "Jwt:PublicKeyPem must hold only the public key; keep the private key off the API host.";
+                error = "Jwt:PublicKeyPem must hold only the public key.";
                 return null;
             }
 
-            var rsa = RSA.Create();
-            try
+            var rsa = ImportRsa(PrivateKeyPem, requirePrivate: true, "Jwt:PrivateKeyPem", out error);
+            if (rsa is null)
             {
-                rsa.ImportFromPem(PublicKeyPem);
-            }
-            catch (ArgumentException)
-            {
-                rsa.Dispose();
-                error = "Jwt:PublicKeyPem is not a valid RSA public key PEM.";
                 return null;
             }
 
-            if (rsa.KeySize < MinRsaKeyBits)
+            if (!string.IsNullOrWhiteSpace(PublicKeyPem))
             {
-                rsa.Dispose();
-                error = $"Jwt:PublicKeyPem must be at least {MinRsaKeyBits} bits.";
-                return null;
+                using var pub = ImportRsa(PublicKeyPem, requirePrivate: false, "Jwt:PublicKeyPem", out error);
+                if (pub is null)
+                {
+                    rsa.Dispose();
+                    return null;
+                }
+
+                var a = rsa.ExportParameters(false);
+                var b = pub.ExportParameters(false);
+                if (!a.Modulus.AsSpan().SequenceEqual(b.Modulus) || !a.Exponent.AsSpan().SequenceEqual(b.Exponent))
+                {
+                    rsa.Dispose();
+                    error = "Jwt:PublicKeyPem does not match Jwt:PrivateKeyPem.";
+                    return null;
+                }
             }
 
-            error = null;
             return new RsaSecurityKey(rsa) { KeyId = "rs256" };
         }
 
         error = "Jwt:Algorithm must be HS256 or RS256.";
         return null;
+    }
+
+    private static RSA? ImportRsa(string pem, bool requirePrivate, string name, out string? error)
+    {
+        if (requirePrivate != pem.Contains("PRIVATE KEY", StringComparison.Ordinal))
+        {
+            error = requirePrivate ? $"{name} must be an RSA private key PEM." : $"{name} must be an RSA public key PEM.";
+            return null;
+        }
+
+        var rsa = RSA.Create();
+        try
+        {
+            rsa.ImportFromPem(pem);
+        }
+        catch (Exception ex) when (ex is ArgumentException or CryptographicException)
+        {
+            rsa.Dispose();
+            error = $"{name} is not a valid RSA key PEM.";
+            return null;
+        }
+
+        if (rsa.KeySize < MinRsaKeyBits)
+        {
+            rsa.Dispose();
+            error = $"{name} must be at least {MinRsaKeyBits} bits.";
+            return null;
+        }
+
+        error = null;
+        return rsa;
     }
 
     /// <summary>
@@ -172,13 +210,13 @@ internal sealed class JwtKeys
         var o = options.Value;
         Algorithm = o.Algorithm;
         ValidationKey = o.TryCreateKey(out var error) ?? throw new InvalidOperationException(error);
-        DevSigningCredentials = o.IsSymmetric ? new SigningCredentials(ValidationKey, SecurityAlgorithms.HmacSha256) : null;
+        SigningCredentials = new SigningCredentials(ValidationKey, o.Algorithm);
     }
 
     public string Algorithm { get; }
 
     public SecurityKey ValidationKey { get; }
 
-    /// <summary>Only HS256 can sign locally; with RS256 the API holds just the public key.</summary>
-    public SigningCredentials? DevSigningCredentials { get; }
+    /// <summary>HS256 secret or RS256 private key (validated at startup): used by <see cref="AccessTokenIssuer"/>.</summary>
+    public SigningCredentials SigningCredentials { get; }
 }

@@ -27,6 +27,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VaultRecall.Modules.Billing
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VaultRecall.Api.IntegrationTests", "tests\VaultRecall.Api.IntegrationTests\VaultRecall.Api.IntegrationTests.csproj", "{5D1159E8-CB49-48F4-AFFD-E6093B7DD972}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VaultRecall.Api.Tests", "tests\VaultRecall.Api.Tests\VaultRecall.Api.Tests.csproj", "{FA7D6BA4-A2D4-4758-B7D2-376C54F88D0D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -157,6 +159,18 @@ Global
 		{5D1159E8-CB49-48F4-AFFD-E6093B7DD972}.Release|x64.Build.0 = Release|Any CPU
 		{5D1159E8-CB49-48F4-AFFD-E6093B7DD972}.Release|x86.ActiveCfg = Release|Any CPU
 		{5D1159E8-CB49-48F4-AFFD-E6093B7DD972}.Release|x86.Build.0 = Release|Any CPU
+		{FA7D6BA4-A2D4-4758-B7D2-376C54F88D0D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FA7D6BA4-A2D4-4758-B7D2-376C54F88D0D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FA7D6BA4-A2D4-4758-B7D2-376C54F88D0D}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{FA7D6BA4-A2D4-4758-B7D2-376C54F88D0D}.Debug|x64.Build.0 = Debug|Any CPU
+		{FA7D6BA4-A2D4-4758-B7D2-376C54F88D0D}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{FA7D6BA4-A2D4-4758-B7D2-376C54F88D0D}.Debug|x86.Build.0 = Debug|Any CPU
+		{FA7D6BA4-A2D4-4758-B7D2-376C54F88D0D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FA7D6BA4-A2D4-4758-B7D2-376C54F88D0D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FA7D6BA4-A2D4-4758-B7D2-376C54F88D0D}.Release|x64.ActiveCfg = Release|Any CPU
+		{FA7D6BA4-A2D4-4758-B7D2-376C54F88D0D}.Release|x64.Build.0 = Release|Any CPU
+		{FA7D6BA4-A2D4-4758-B7D2-376C54F88D0D}.Release|x86.ActiveCfg = Release|Any CPU
+		{FA7D6BA4-A2D4-4758-B7D2-376C54F88D0D}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -172,5 +186,6 @@ Global
 		{57267115-04AC-4E1E-A7E8-63B14FC57641} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{C67C236C-1704-46A8-9538-066E30B359C1} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{5D1159E8-CB49-48F4-AFFD-E6093B7DD972} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{FA7D6BA4-A2D4-4758-B7D2-376C54F88D0D} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

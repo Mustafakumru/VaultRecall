@@ -7,22 +7,26 @@ namespace VaultRecall.Api.Jobs;
 internal sealed class MaintenanceScheduler(JobQueue queue, ILogger<MaintenanceScheduler> logger) : BackgroundService
 {
     private static readonly TimeSpan Period = TimeSpan.FromHours(6);
+    private static readonly string[] Jobs = [PurgeSyncDedupHandler.Type, PurgeRefreshTokensHandler.Type];
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(Period);
         do
         {
-            try
+            foreach (var job in Jobs)
             {
-                if (await queue.EnqueueAsync(PurgeSyncDedupHandler.Type, dedupeKey: PurgeSyncDedupHandler.Type, ct: stoppingToken))
+                try
                 {
-                    logger.LogInformation("Enqueued {Job}", PurgeSyncDedupHandler.Type);
+                    if (await queue.EnqueueAsync(job, dedupeKey: job, ct: stoppingToken))
+                    {
+                        logger.LogInformation("Enqueued {Job}", job);
+                    }
                 }
-            }
-            catch (NpgsqlException ex)
-            {
-                logger.LogWarning(ex, "Could not enqueue maintenance jobs; next attempt in {Period}", Period);
+                catch (NpgsqlException ex)
+                {
+                    logger.LogWarning(ex, "Could not enqueue {Job}; next attempt in {Period}", job, Period);
+                }
             }
         }
         while (await timer.WaitForNextTickAsync(stoppingToken)); // throws OperationCanceledException on shutdown: expected
@@ -60,5 +64,36 @@ internal sealed class PurgeSyncDedupHandler(NpgsqlDataSource db, ILogger<PurgeSy
         while (deleted == BatchSize);
 
         logger.LogInformation("Purged {Count} sync dedup rows older than {Days} days", total, Retention.TotalDays);
+    }
+}
+
+/// <summary>
+/// Deletes refresh tokens past <c>expires_at</c> (spec: 30-day lifetime) in small batches via ix_refresh_tokens_expires.
+/// Revoked-but-unexpired rows are kept on purpose: presenting one must still trigger reuse detection.
+/// </summary>
+internal sealed class PurgeRefreshTokensHandler(NpgsqlDataSource db, ILogger<PurgeRefreshTokensHandler> logger) : IJobHandler
+{
+    public const string Type = "purge_refresh_tokens";
+    private const int BatchSize = 5000;
+
+    public string JobType => Type;
+
+    public async Task HandleAsync(JobContext job, CancellationToken ct)
+    {
+        long total = 0;
+        int deleted;
+        do
+        {
+            await using var cmd = db.CreateCommand("""
+                DELETE FROM public.refresh_tokens
+                 WHERE id IN (SELECT id FROM public.refresh_tokens WHERE expires_at < now() LIMIT $1)
+                """);
+            cmd.Parameters.Add(new NpgsqlParameter { Value = BatchSize, NpgsqlDbType = NpgsqlDbType.Integer });
+            deleted = await cmd.ExecuteNonQueryAsync(ct);
+            total += deleted;
+        }
+        while (deleted == BatchSize);
+
+        logger.LogInformation("Purged {Count} expired refresh tokens", total);
     }
 }
