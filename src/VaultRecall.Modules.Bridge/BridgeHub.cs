@@ -46,17 +46,7 @@ public sealed class BridgeHub(
     public const string Path = "/hubs/bridge";
     private const string EphemeralPrefix = "bridge-ephemeral/";
 
-    public override Task OnConnectedAsync()
-    {
-        rooms.TrackConnection(Context.ConnectionId);
-        return base.OnConnectedAsync();
-    }
-
-    public override Task OnDisconnectedAsync(Exception? exception)
-    {
-        rooms.ReleaseConnection(Context.ConnectionId);
-        return base.OnDisconnectedAsync(exception);
-    }
+    // Connection tracking lives in BridgeModule.MapBridgeHub (connection middleware), not OnConnectedAsync.
 
     [Authorize]
     public Task SendText(string roomToken, string text)

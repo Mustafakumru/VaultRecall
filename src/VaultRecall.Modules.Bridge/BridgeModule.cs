@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Connections;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Configuration;
@@ -31,7 +32,25 @@ public static class BridgeModule
 
     public static IEndpointRouteBuilder MapBridgeHub(this IEndpointRouteBuilder app)
     {
-        app.MapHub<BridgeHub>(BridgeHub.Path);
+        var rooms = app.ServiceProvider.GetRequiredService<BridgeRoomManager>();
+
+        // Track the transport connection BEFORE the hub handshake: SignalR completes the handshake (so the client's
+        // start() resolves) before Hub.OnConnectedAsync runs, and an immediate POST /rooms would otherwise race it.
+        app.MapConnections(BridgeHub.Path, b => b
+            .Use(next => async connection =>
+            {
+                rooms.TrackConnection(connection.ConnectionId);
+                try
+                {
+                    await next(connection);
+                }
+                finally
+                {
+                    rooms.ReleaseConnection(connection.ConnectionId);
+                }
+            })
+            .UseHub<BridgeHub>());
+
         return app;
     }
 }
