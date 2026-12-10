@@ -187,6 +187,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark done'**
   String get deadlineMarkDone;
+
+  /// No description provided for @homeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents yet. Scan your first page.'**
+  String get homeEmpty;
+
+  /// No description provided for @scanNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New scan'**
+  String get scanNew;
+
+  /// No description provided for @scanDefaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan {date}'**
+  String scanDefaultTitle(DateTime date);
+
+  /// No description provided for @scanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The scan could not be saved. Please try again.'**
+  String get scanFailed;
+
+  /// No description provided for @docPageCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String docPageCount(int count);
+
+  /// No description provided for @docUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled document'**
+  String get docUntitled;
+
+  /// No description provided for @pageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number}'**
+  String pageTitle(int number);
+
+  /// No description provided for @pageNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'No text was found on this page.'**
+  String get pageNoText;
+
+  /// No description provided for @pageSendToPc.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to PC (QR)'**
+  String get pageSendToPc;
+
+  /// No description provided for @bridgeScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the QR code on your PC'**
+  String get bridgeScanTitle;
+
+  /// No description provided for @bridgeScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the /qr page on your computer and point the camera at the code.'**
+  String get bridgeScanHint;
+
+  /// No description provided for @bridgeConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to your PC…'**
+  String get bridgeConnecting;
+
+  /// No description provided for @bridgeConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to your PC'**
+  String get bridgeConnected;
+
+  /// No description provided for @bridgeSendText.
+  ///
+  /// In en, this message translates to:
+  /// **'Send OCR text to PC'**
+  String get bridgeSendText;
+
+  /// No description provided for @bridgeSendFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Send image to PC'**
+  String get bridgeSendFile;
+
+  /// No description provided for @bridgeTextSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Text sent to your PC.'**
+  String get bridgeTextSent;
+
+  /// No description provided for @bridgeFileSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Image sent to your PC.'**
+  String get bridgeFileSent;
+
+  /// No description provided for @bridgeScanAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get bridgeScanAgain;
+
+  /// No description provided for @bridgeErrRoomNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR code has expired. Refresh the page on your PC and scan again.'**
+  String get bridgeErrRoomNotFound;
+
+  /// No description provided for @bridgeErrRoomClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR code is already paired with another phone.'**
+  String get bridgeErrRoomClaimed;
+
+  /// No description provided for @bridgeErrTextEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no text to send.'**
+  String get bridgeErrTextEmpty;
+
+  /// No description provided for @bridgeErrTextTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The text is larger than 64 KB. Send the image instead.'**
+  String get bridgeErrTextTooLarge;
+
+  /// No description provided for @bridgeErrBatchCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'The free plan sends one file per session. Watch a short ad or upgrade to Pro to send more.'**
+  String get bridgeErrBatchCredit;
+
+  /// No description provided for @bridgeErrUploadQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'This session\'s upload limit is reached. Scan a new QR code.'**
+  String get bridgeErrUploadQuota;
+
+  /// No description provided for @bridgeErrSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to use the PC bridge.'**
+  String get bridgeErrSignedOut;
+
+  /// No description provided for @bridgeErrUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed. Check your connection and try again.'**
+  String get bridgeErrUpload;
+
+  /// No description provided for @bridgeErrOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check your connection.'**
+  String get bridgeErrOffline;
+
+  /// No description provided for @bridgeErrGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get bridgeErrGeneric;
+
+  /// No description provided for @devSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer sign-in'**
+  String get devSignIn;
+
+  /// No description provided for @devSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {userId}'**
+  String devSignedIn(String userId);
+
+  /// No description provided for @devSignInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer sign-in failed. Is the API running in Development mode?'**
+  String get devSignInFailed;
 }
 
 class _AppLocalizationsDelegate

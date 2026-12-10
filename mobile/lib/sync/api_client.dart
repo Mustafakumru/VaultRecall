@@ -109,13 +109,35 @@ class ApiClient {
     return session;
   }
 
+  /// Debug-only shortcut: `POST /api/v1/dev/token` (route exists only in the Development environment). The dev
+  /// token has no refresh token, so its expiry signs the user out instead of refreshing.
+  Future<AuthSession> signInDev() async {
+    final res = await _raw('POST', '/api/v1/dev/token', null, jsonBody: const {});
+    if (res.statusCode != 200) {
+      throw ApiException(res.statusCode, _problemCode(res));
+    }
+    final j = (jsonDecode(res.body) as Map).cast<String, Object?>();
+    final session =
+        AuthSession(accessToken: j['access_token']! as String, refreshToken: '', userId: j['user_id']! as String);
+    await _tokens.write(session);
+    _session = session;
+    _loaded = true;
+    return session;
+  }
+
+  /// Current access token (e.g. for the SignalR `access_token` query); call after a successful [send].
+  Future<String?> currentAccessToken() async {
+    await _ensureLoaded();
+    return _session?.accessToken;
+  }
+
   /// Best-effort server revoke; the local session is cleared regardless.
   Future<void> signOut() async {
     await _ensureLoaded();
     final refresh = _session?.refreshToken;
     _session = null;
     await _tokens.clear();
-    if (refresh != null) {
+    if (refresh != null && refresh.isNotEmpty) {
       try {
         await _raw('POST', '/api/v1/auth/logout', null, jsonBody: {'refresh_token': refresh});
       } on Exception {
@@ -163,7 +185,9 @@ class ApiClient {
     if (refresh == null) {
       return null;
     }
-    final res = await _raw('POST', '/api/v1/auth/refresh', null, jsonBody: {'refresh_token': refresh});
+    final res = refresh.isEmpty
+        ? http.Response('', 401) // dev session: nothing to refresh with
+        : await _raw('POST', '/api/v1/auth/refresh', null, jsonBody: {'refresh_token': refresh});
     if (res.statusCode == 200) {
       final session = AuthSession.fromJson((jsonDecode(res.body) as Map).cast<String, Object?>());
       await _tokens.write(session);
