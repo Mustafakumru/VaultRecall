@@ -196,4 +196,199 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get devSignInFailed =>
       'Geliştirici girişi başarısız. API Development modunda mı çalışıyor?';
+
+  @override
+  String get tabDocuments => 'Belgeler';
+
+  @override
+  String get tabStudy => 'Çalış';
+
+  @override
+  String get tabDeadlines => 'Vadeler';
+
+  @override
+  String get searchHint => 'Taramalarında metin ara';
+
+  @override
+  String get searchClear => 'Aramayı temizle';
+
+  @override
+  String get searchNoResults => 'Aramanla eşleşen sayfa yok.';
+
+  @override
+  String get pageImageMissing => 'Görsel bu cihazda mevcut değil.';
+
+  @override
+  String get occlusionCreate => 'Kart Oluştur (Maskele)';
+
+  @override
+  String get occlusionTitle => 'Kart oluştur';
+
+  @override
+  String get occlusionHintTap =>
+      'Gizlemek için vurgulu bir metne dokun. Kaldırmak için maskeye dokun.';
+
+  @override
+  String get occlusionHintDraw =>
+      'İstediğin alanı maskelemek için sürükle. Kaldırmak için maskeye dokun.';
+
+  @override
+  String get occlusionModeZoom => 'Yakınlaştır ve kaydır';
+
+  @override
+  String get occlusionModeDraw => 'Maske çiz';
+
+  @override
+  String get occlusionUndo => 'Son maskeyi geri al';
+
+  @override
+  String occlusionSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kartı kaydet',
+      one: '1 kartı kaydet',
+      zero: 'Kartları kaydet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String occlusionSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kart oluşturuldu',
+      one: '1 kart oluşturuldu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get occlusionSaveFailed =>
+      'Kartlar kaydedilemedi. Lütfen tekrar dene.';
+
+  @override
+  String get studyShowAnswer => 'Cevabı Göster';
+
+  @override
+  String get studyDone => 'Şimdilik hepsi bu kadar!';
+
+  @override
+  String studyRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kart kaldı',
+      one: '1 kart kaldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String intervalMinutes(int count) {
+    return '$count dk';
+  }
+
+  @override
+  String intervalHours(int count) {
+    return '$count sa';
+  }
+
+  @override
+  String intervalDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gün',
+      one: '1 gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String intervalMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ay',
+      one: '1 ay',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String intervalYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yıl',
+      one: '1 yıl',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deadlineScan => 'Vade / Garanti Tara';
+
+  @override
+  String get deadlineSuggested => 'Önerilen hatırlatma';
+
+  @override
+  String get deadlineManual => 'Hatırlatma kur';
+
+  @override
+  String get deadlineTitleLabel => 'Başlık';
+
+  @override
+  String get deadlinePickDate => 'Son tarihi seç';
+
+  @override
+  String deadlineDateValue(String date) {
+    return 'Son tarih: $date';
+  }
+
+  @override
+  String get deadlineRemindLabel => 'Hatırlat';
+
+  @override
+  String deadlineDaysBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gün önce',
+      one: '1 gün önce',
+      zero: 'Aynı gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deadlineConfirm => 'Alarm Kur';
+
+  @override
+  String get deadlineCreated => 'Hatırlatma kuruldu.';
+
+  @override
+  String get deadlineCreateFailed => 'Hatırlatma kaydedilemedi.';
+
+  @override
+  String get deadlinesEmpty =>
+      'Yaklaşan vade yok. Bir fiş veya sözleşme açıp alarm simgesine dokun.';
+
+  @override
+  String deadlineRemindOn(String date) {
+    return 'Hatırlatma: $date';
+  }
+
+  @override
+  String deadlineExpiresOn(String date) {
+    return 'Son tarih: $date';
+  }
+
+  @override
+  String get deadlineSnoozed => '3 gün ertelendi.';
+
+  @override
+  String get deadlineDone => 'Tamamlandı olarak işaretlendi.';
 }

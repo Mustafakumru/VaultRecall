@@ -16,6 +16,7 @@ class AppServices {
     required this.api,
     required this.capture,
     required this.newBridge,
+    required this.changes,
   });
 
   final LocalStore store;
@@ -25,6 +26,15 @@ class AppServices {
 
   /// One client per pairing: a bridge room is single-use.
   final BridgeClient Function() newBridge;
+
+  /// Bumped after every local write or sync so open tabs re-read SQLite (no polling, no streams per query).
+  final ValueNotifier<int> changes;
+
+  /// Every user write: debounced sync (3 s) + refresh listeners.
+  void afterLocalWrite() {
+    sync.requestSync();
+    changes.value++;
+  }
 }
 
 class VaultRecallApp extends StatelessWidget {

@@ -32,6 +32,7 @@ Future<void> main() async {
       sync: sync,
       api: api,
       capture: CaptureService(store: store, sync: sync, pagesDir: Directory(p.join(docsDir.path, 'pages'))),
+      changes: ValueNotifier<int>(0),
       newBridge: () => BridgeClient(
         api: api,
         connectHub: (uri) async => HubConnection.start(await WebSocketHubTransport.connect(uri)),

@@ -199,4 +199,199 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get devSignInFailed =>
       'Developer sign-in failed. Is the API running in Development mode?';
+
+  @override
+  String get tabDocuments => 'Documents';
+
+  @override
+  String get tabStudy => 'Study';
+
+  @override
+  String get tabDeadlines => 'Deadlines';
+
+  @override
+  String get searchHint => 'Search text in your scans';
+
+  @override
+  String get searchClear => 'Clear search';
+
+  @override
+  String get searchNoResults => 'No pages match your search.';
+
+  @override
+  String get pageImageMissing => 'Image is not available on this device.';
+
+  @override
+  String get occlusionCreate => 'Create cards (mask)';
+
+  @override
+  String get occlusionTitle => 'Create cards';
+
+  @override
+  String get occlusionHintTap =>
+      'Tap a highlighted text to hide it. Tap a mask to remove it.';
+
+  @override
+  String get occlusionHintDraw =>
+      'Drag to draw a mask over any area. Tap a mask to remove it.';
+
+  @override
+  String get occlusionModeZoom => 'Zoom and pan';
+
+  @override
+  String get occlusionModeDraw => 'Draw masks';
+
+  @override
+  String get occlusionUndo => 'Undo last mask';
+
+  @override
+  String occlusionSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Save $count cards',
+      one: 'Save 1 card',
+      zero: 'Save cards',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String occlusionSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards created',
+      one: '1 card created',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get occlusionSaveFailed =>
+      'Cards could not be saved. Please try again.';
+
+  @override
+  String get studyShowAnswer => 'Show answer';
+
+  @override
+  String get studyDone => 'All done for now!';
+
+  @override
+  String studyRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards left',
+      one: '1 card left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String intervalMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String intervalHours(int count) {
+    return '$count h';
+  }
+
+  @override
+  String intervalDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String intervalMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String intervalYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deadlineScan => 'Scan due date / warranty';
+
+  @override
+  String get deadlineSuggested => 'Suggested reminder';
+
+  @override
+  String get deadlineManual => 'Set a reminder';
+
+  @override
+  String get deadlineTitleLabel => 'Title';
+
+  @override
+  String get deadlinePickDate => 'Pick due date';
+
+  @override
+  String deadlineDateValue(String date) {
+    return 'Due: $date';
+  }
+
+  @override
+  String get deadlineRemindLabel => 'Remind me';
+
+  @override
+  String deadlineDaysBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days before',
+      one: '1 day before',
+      zero: 'On the day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deadlineConfirm => 'Set reminder';
+
+  @override
+  String get deadlineCreated => 'Reminder set.';
+
+  @override
+  String get deadlineCreateFailed => 'Reminder could not be saved.';
+
+  @override
+  String get deadlinesEmpty =>
+      'No upcoming deadlines. Open a receipt or contract and tap the alarm icon.';
+
+  @override
+  String deadlineRemindOn(String date) {
+    return 'Reminder: $date';
+  }
+
+  @override
+  String deadlineExpiresOn(String date) {
+    return 'Due date: $date';
+  }
+
+  @override
+  String get deadlineSnoozed => 'Snoozed for 3 days.';
+
+  @override
+  String get deadlineDone => 'Marked as done.';
 }

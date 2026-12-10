@@ -373,6 +373,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Developer sign-in failed. Is the API running in Development mode?'**
   String get devSignInFailed;
+
+  /// No description provided for @tabDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get tabDocuments;
+
+  /// No description provided for @tabStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Study'**
+  String get tabStudy;
+
+  /// No description provided for @tabDeadlines.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadlines'**
+  String get tabDeadlines;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search text in your scans'**
+  String get searchHint;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get searchClear;
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No pages match your search.'**
+  String get searchNoResults;
+
+  /// No description provided for @pageImageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Image is not available on this device.'**
+  String get pageImageMissing;
+
+  /// No description provided for @occlusionCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create cards (mask)'**
+  String get occlusionCreate;
+
+  /// No description provided for @occlusionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create cards'**
+  String get occlusionTitle;
+
+  /// No description provided for @occlusionHintTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a highlighted text to hide it. Tap a mask to remove it.'**
+  String get occlusionHintTap;
+
+  /// No description provided for @occlusionHintDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to draw a mask over any area. Tap a mask to remove it.'**
+  String get occlusionHintDraw;
+
+  /// No description provided for @occlusionModeZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom and pan'**
+  String get occlusionModeZoom;
+
+  /// No description provided for @occlusionModeDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw masks'**
+  String get occlusionModeDraw;
+
+  /// No description provided for @occlusionUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last mask'**
+  String get occlusionUndo;
+
+  /// No description provided for @occlusionSave.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Save cards} =1{Save 1 card} other{Save {count} cards}}'**
+  String occlusionSave(int count);
+
+  /// No description provided for @occlusionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card created} other{{count} cards created}}'**
+  String occlusionSaved(int count);
+
+  /// No description provided for @occlusionSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards could not be saved. Please try again.'**
+  String get occlusionSaveFailed;
+
+  /// No description provided for @studyShowAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show answer'**
+  String get studyShowAnswer;
+
+  /// No description provided for @studyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All done for now!'**
+  String get studyDone;
+
+  /// No description provided for @studyRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card left} other{{count} cards left}}'**
+  String studyRemaining(int count);
+
+  /// No description provided for @intervalMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String intervalMinutes(int count);
+
+  /// No description provided for @intervalHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String intervalHours(int count);
+
+  /// No description provided for @intervalDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String intervalDays(int count);
+
+  /// No description provided for @intervalMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String intervalMonths(int count);
+
+  /// No description provided for @intervalYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year} other{{count} years}}'**
+  String intervalYears(int count);
+
+  /// No description provided for @deadlineScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan due date / warranty'**
+  String get deadlineScan;
+
+  /// No description provided for @deadlineSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested reminder'**
+  String get deadlineSuggested;
+
+  /// No description provided for @deadlineManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a reminder'**
+  String get deadlineManual;
+
+  /// No description provided for @deadlineTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get deadlineTitleLabel;
+
+  /// No description provided for @deadlinePickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick due date'**
+  String get deadlinePickDate;
+
+  /// No description provided for @deadlineDateValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due: {date}'**
+  String deadlineDateValue(String date);
+
+  /// No description provided for @deadlineRemindLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get deadlineRemindLabel;
+
+  /// No description provided for @deadlineDaysBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{On the day} =1{1 day before} other{{count} days before}}'**
+  String deadlineDaysBefore(int count);
+
+  /// No description provided for @deadlineConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Set reminder'**
+  String get deadlineConfirm;
+
+  /// No description provided for @deadlineCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder set.'**
+  String get deadlineCreated;
+
+  /// No description provided for @deadlineCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder could not be saved.'**
+  String get deadlineCreateFailed;
+
+  /// No description provided for @deadlinesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming deadlines. Open a receipt or contract and tap the alarm icon.'**
+  String get deadlinesEmpty;
+
+  /// No description provided for @deadlineRemindOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: {date}'**
+  String deadlineRemindOn(String date);
+
+  /// No description provided for @deadlineExpiresOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date: {date}'**
+  String deadlineExpiresOn(String date);
+
+  /// No description provided for @deadlineSnoozed.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed for 3 days.'**
+  String get deadlineSnoozed;
+
+  /// No description provided for @deadlineDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as done.'**
+  String get deadlineDone;
 }
 
 class _AppLocalizationsDelegate
