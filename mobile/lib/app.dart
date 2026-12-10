@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'data/local_store.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'sync/sync_worker.dart';
+import 'ui/theme/app_theme.dart';
 
 class VaultRecallApp extends StatelessWidget {
   const VaultRecallApp({super.key, required this.store, required this.sync});
@@ -17,7 +18,9 @@ class VaultRecallApp extends StatelessWidget {
         onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        theme: ThemeData(colorSchemeSeed: const Color(0xFF3949AB), useMaterial3: true),
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.system,
         home: HomeScreen(store: store, sync: sync),
       );
 }
