@@ -7,7 +7,7 @@ using VaultRecall.Api.Auth;
 using VaultRecall.Api.Database;
 using VaultRecall.Api.Endpoints;
 using VaultRecall.Api.Jobs;
-using VaultRecall.Modules.Billing.Entitlements;
+using VaultRecall.Modules.Billing;
 using VaultRecall.Modules.Bridge;
 using VaultRecall.Shared.Storage;
 
@@ -47,6 +47,7 @@ builder.Services.AddBridgeRateLimiting();
 builder.Services.AddObjectStorage(builder.Configuration, builder.Environment);
 builder.Services.AddBridgeModule(builder.Configuration, builder.Environment);
 builder.Services.AddBillingModule(builder.Configuration);
+builder.Services.AddSingleton<IBridgeBatchGate, BillingBridgeBatchGate>();
 builder.Services.AddSingleton<MigrationRunner>();
 
 // Durable job queue (PostgreSQL, lease-based). Jobs:Enabled=false keeps an instance API-only.
@@ -87,6 +88,7 @@ app.MapSyncEndpoints();
 app.MapSearchEndpoints();
 app.MapPageImageEndpoints();
 app.MapCaptureEndpoints();
+app.MapBillingEndpoints();
 
 if (app.Environment.IsDevelopment())
 {

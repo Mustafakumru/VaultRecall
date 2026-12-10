@@ -11,6 +11,7 @@ public sealed class BridgeRoom
     private readonly ConcurrentDictionary<string, PendingUpload> _pendingUploads = new(StringComparer.Ordinal);
     private string? _claimedUserId;
     private int _uploadsIssued;
+    private int _batchUnlocked;
 
     internal BridgeRoom(string token, string desktopConnectionId, string ipHash, DateTimeOffset createdAt)
     {
@@ -40,7 +41,22 @@ public sealed class BridgeRoom
         return string.Equals(previous, userId, StringComparison.Ordinal) ? ClaimStatus.AlreadyPaired : ClaimStatus.Conflict;
     }
 
-    internal bool TryReserveUploadSlot() => Interlocked.Increment(ref _uploadsIssued) <= BridgeLimits.MaxUploadsPerRoom;
+    /// <summary>Reserves the next upload slot; <paramref name="ordinal"/> is 1-based (1 = the free single transfer).</summary>
+    internal bool TryReserveUploadSlot(out int ordinal)
+    {
+        ordinal = Interlocked.Increment(ref _uploadsIssued);
+        return ordinal <= BridgeLimits.MaxUploadsPerRoom;
+    }
+
+    internal void ReleaseUploadSlot() => Interlocked.Decrement(ref _uploadsIssued);
+
+    /// <summary>Set once the room's multi-file transfer is unlocked (Pro, or one consumed rewarded-ad credit).</summary>
+    internal bool BatchUnlocked => Volatile.Read(ref _batchUnlocked) != 0;
+
+    /// <summary>Serializes the unlock so concurrent requests consume at most one credit per room.</summary>
+    internal SemaphoreSlim BatchUnlockGate { get; } = new(1, 1);
+
+    internal void MarkBatchUnlocked() => Volatile.Write(ref _batchUnlocked, 1);
 
     internal void AddPendingUpload(PendingUpload upload) => _pendingUploads[upload.ObjectKey] = upload;
 

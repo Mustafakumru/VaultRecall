@@ -16,6 +16,15 @@ public sealed record FileReadyEvent(
 public sealed record UploadTicket(
     string ObjectKey, Uri UploadUrl, string Method, IReadOnlyDictionary<string, string> RequiredHeaders, DateTimeOffset ExpiresAt);
 
+/// <summary>
+/// Free tier: one file per room. The 2nd file unlocks multi-file transfer for the rest of the room, which a Pro user
+/// gets for free and a free user pays for with one rewarded-ad credit (implemented by the Billing module).
+/// </summary>
+public interface IBridgeBatchGate
+{
+    ValueTask<bool> TryUnlockBatchAsync(string userId, CancellationToken ct);
+}
+
 /// <summary>Server-to-desktop events.</summary>
 public interface IBridgeClient
 {
@@ -30,7 +39,8 @@ public interface IBridgeClient
 /// Desktop browsers connect anonymously and only receive events. Every mobile method is [Authorize]d AND
 /// requires the caller to be the user who claimed the room; unclaimed rooms reject all mobile calls.
 /// </summary>
-public sealed class BridgeHub(BridgeRoomManager rooms, IObjectStorageSigner storage, UuidV7Generator ids, TimeProvider time)
+public sealed class BridgeHub(
+    BridgeRoomManager rooms, IObjectStorageSigner storage, UuidV7Generator ids, TimeProvider time, IBridgeBatchGate batchGate)
     : Hub<IBridgeClient>
 {
     public const string Path = "/hubs/bridge";
@@ -67,7 +77,7 @@ public sealed class BridgeHub(BridgeRoomManager rooms, IObjectStorageSigner stor
     }
 
     [Authorize]
-    public UploadTicket RequestUpload(string roomToken, string fileName, string contentType, long sizeBytes)
+    public async Task<UploadTicket> RequestUpload(string roomToken, string fileName, string contentType, long sizeBytes)
     {
         var room = RequirePairedRoom(roomToken);
 
@@ -81,9 +91,16 @@ public sealed class BridgeHub(BridgeRoomManager rooms, IObjectStorageSigner stor
             throw new HubException(BridgeErrors.InvalidFileSize);
         }
 
-        if (!room.TryReserveUploadSlot())
+        if (!room.TryReserveUploadSlot(out var ordinal))
         {
+            room.ReleaseUploadSlot();
             throw new HubException(BridgeErrors.UploadQuotaExceeded);
+        }
+
+        if (ordinal > 1 && !await TryUnlockBatchAsync(room))
+        {
+            room.ReleaseUploadSlot(); // the refused request must not burn the room's slot
+            throw new HubException(BridgeErrors.BatchRequiresCredit);
         }
 
         var normalizedType = contentType.ToLowerInvariant();
@@ -108,6 +125,36 @@ public sealed class BridgeHub(BridgeRoomManager rooms, IObjectStorageSigner stor
         var url = storage.CreateDownloadUrl(upload.ObjectKey, upload.FileName, BridgeLimits.DownloadUrlTtl);
         return Clients.Client(room.DesktopConnectionId).FileReady(new FileReadyEvent(
             upload.ObjectKey, upload.FileName, upload.ContentType, upload.SizeBytes, url.Url, url.ExpiresAt));
+    }
+
+    private async Task<bool> TryUnlockBatchAsync(BridgeRoom room)
+    {
+        if (room.BatchUnlocked)
+        {
+            return true;
+        }
+
+        var ct = Context.ConnectionAborted;
+        await room.BatchUnlockGate.WaitAsync(ct);
+        try
+        {
+            if (room.BatchUnlocked)
+            {
+                return true;
+            }
+
+            if (!await batchGate.TryUnlockBatchAsync(room.ClaimedUserId!, ct))
+            {
+                return false;
+            }
+
+            room.MarkBatchUnlocked();
+            return true;
+        }
+        finally
+        {
+            room.BatchUnlockGate.Release();
+        }
     }
 
     private BridgeRoom RequirePairedRoom(string? roomToken)

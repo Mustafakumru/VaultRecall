@@ -52,4 +52,5 @@ public static class BridgeErrors
     public const string InvalidFileSize = "bridge.invalid_file_size";
     public const string UploadQuotaExceeded = "bridge.upload_quota_exceeded";
     public const string UnknownUpload = "bridge.unknown_upload";
+    public const string BatchRequiresCredit = "billing.bridge_batch_requires_credit";
 }

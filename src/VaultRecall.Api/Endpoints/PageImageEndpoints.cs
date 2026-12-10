@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Npgsql;
 using NpgsqlTypes;
+using VaultRecall.Modules.Billing;
 using VaultRecall.Modules.Billing.Entitlements;
 using VaultRecall.Shared.Storage;
 
@@ -49,7 +50,7 @@ internal static class PageImageEndpoints
 
         if (!await entitlements.HasProAsync(userId, ct))
         {
-            return SyncEndpoints.Problem(StatusCodes.Status403Forbidden, "billing.pro_required", "Cloud page backup requires Pro.");
+            return SyncEndpoints.Problem(StatusCodes.Status403Forbidden, BillingErrors.ProRequired, "Cloud page backup requires Pro.");
         }
 
         await using (var cmd = db.CreateCommand("SELECT EXISTS (SELECT 1 FROM public.document_pages WHERE id = $1 AND user_id <> $2)"))
@@ -62,7 +63,13 @@ internal static class PageImageEndpoints
             }
         }
 
+        // The signed Content-Length is exact, so the reservation equals the object's size (10 GiB Pro quota).
         var key = ObjectKeys.PageImage(userId, pageId);
+        if (!await entitlements.TryReserveStorageAsync(userId, key, pageId, request.ContentLength.Value, ct))
+        {
+            return SyncEndpoints.Problem(StatusCodes.Status403Forbidden, BillingErrors.StorageQuotaExceeded);
+        }
+
         var url = signer.CreateUploadUrl(key, ObjectKeys.PageImageContentType, request.ContentLength.Value, UploadTtl);
         return Results.Ok(new PresignedResponse(key, url.Url, url.Method, url.RequiredHeaders, url.ExpiresAt));
     }
