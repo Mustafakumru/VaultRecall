@@ -12,7 +12,9 @@ Target audiences: Students, Office Workers, Everyday Users. Languages: `en`, `tr
 - **Database:** PostgreSQL 17 (`UUIDv7` PKs, `PL/pgSQL` functions, `tsvector` + `pg_trgm` GIN indexes, `FOR UPDATE SKIP LOCKED` durable job queue).
 - **Cache:** In-process `.NET HybridCache` / `IMemoryCache` (capped at 256 MB). NO Redis.
 - **Object Storage:** Cloudflare R2 via short-lived Presigned URLs. API NEVER proxies binary PDFs/images; VPS disk NEVER stores user files.
-- **Client:** Offline-first Mobile (iOS/Android) + Web companion. Local SQLite (WAL mode) + HLC (Hybrid Logical Clock) delta-sync.
+- **Client (LOCKED):**
+  - `mobile/` -> Flutter (Dart), offline-first iOS/Android. Local SQLite (WAL mode) + HLC (Hybrid Logical Clock) delta-sync.
+  - `web/` -> React + Vite + TypeScript companion (`/qr` bridge receiver first). Ships as a static `dist/` bundle served directly by Caddy; NO Node.js runtime on the VPS (no SSR, no Next.js). Same-origin with the API (`/api`, `/hubs`) -> no CORS.
 - **OCR Engine:** 100% Edge/On-Device (Google ML Kit Text Recognition v2 / Apple Vision). NEVER run Tesseract or Vision LLMs on VPS CPU or for free users.
 
 ## 3. Architectural Red Lines (Hard Constraints)

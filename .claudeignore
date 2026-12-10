@@ -9,6 +9,9 @@
 node_modules/
 .next/
 dist/
+web/dist/
+*.tsbuildinfo
+mobile/build/
 build/
 .dart_tool/
 ios/Pods/

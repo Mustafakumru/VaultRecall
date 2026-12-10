@@ -1,6 +1,7 @@
 # Specification 03: Offline-First Client, On-Device OCR, Image Occlusion & FSRS v5
 
 ## 1. Local-First Storage & Outbox Sync Rules
+- **Locked client stack:** `mobile/` = Flutter (Dart) with local SQLite in WAL mode; `web/` = React + Vite + TypeScript, built to static files and served by Caddy (no Node.js runtime in production). Dev: Vite proxies `/api` and `/hubs` (WebSocket) to the local .NET API, so browser traffic is always same-origin.
 - Local SQLite (`PRAGMA journal_mode=WAL;`) is the single source of truth for UI rendering. Every screen reads directly from SQLite; network requests NEVER block UI navigation.
 - Every local write (new scan, drawn occlusion mask, card review rating, deadline edit) runs inside one atomic SQLite transaction:
   1. Upsert local entity row with client-generated `UUIDv7` and monotonic `HLC.Next()`.
@@ -45,5 +46,6 @@ Do NOT use legacy SM-2. Implement deterministic FSRS v5 identically on client (o
   - Bypasses FSRS math. Uses `next_due_at` directly with two user actions: `Snooze (+3 days)` or `Mark Done (Archive)`.
 
 ## 5. Localization & Web Companion Standards
+- Web companion lives in `web/` (React + Vite + TS). Keep dependencies minimal (no UI kits, no router for single screens); QR codes are rendered in-browser as SVG — `room_token` must NEVER be sent to an external QR/image API.
 - Hard requirement: All UI strings localized via resource dictionaries (`tr`, `en`) from Day 1; zero hardcoded UI text.
 - Desktop Web `/qr` screen must load in under 1 second without login, display live SignalR connection badge, and offer 1-click `Copy OCR Text` and `Download File` actions upon mobile scan.
