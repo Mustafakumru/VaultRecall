@@ -95,5 +95,130 @@
       }
     }
   },
-  "devSignInFailed": "Developer sign-in failed. Is the API running in Development mode?"
+  "devSignInFailed": "Developer sign-in failed. Is the API running in Development mode?",
+  "tabDocuments": "Documents",
+  "tabStudy": "Study",
+  "tabDeadlines": "Deadlines",
+  "searchHint": "Search text in your scans",
+  "searchClear": "Clear search",
+  "searchNoResults": "No pages match your search.",
+  "pageImageMissing": "Image is not available on this device.",
+  "occlusionCreate": "Create cards (mask)",
+  "occlusionTitle": "Create cards",
+  "occlusionHintTap": "Tap a highlighted text to hide it. Tap a mask to remove it.",
+  "occlusionHintDraw": "Drag to draw a mask over any area. Tap a mask to remove it.",
+  "occlusionModeZoom": "Zoom and pan",
+  "occlusionModeDraw": "Draw masks",
+  "occlusionUndo": "Undo last mask",
+  "occlusionSave": "{count, plural, =0{Save cards} =1{Save 1 card} other{Save {count} cards}}",
+  "@occlusionSave": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "occlusionSaved": "{count, plural, =1{1 card created} other{{count} cards created}}",
+  "@occlusionSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "occlusionSaveFailed": "Cards could not be saved. Please try again.",
+  "studyShowAnswer": "Show answer",
+  "studyDone": "All done for now!",
+  "studyRemaining": "{count, plural, =1{1 card left} other{{count} cards left}}",
+  "@studyRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "intervalMinutes": "{count} min",
+  "@intervalMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "intervalHours": "{count} h",
+  "@intervalHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "intervalDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@intervalDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "intervalMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@intervalMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "intervalYears": "{count, plural, =1{1 year} other{{count} years}}",
+  "@intervalYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deadlineScan": "Scan due date / warranty",
+  "deadlineSuggested": "Suggested reminder",
+  "deadlineManual": "Set a reminder",
+  "deadlineTitleLabel": "Title",
+  "deadlinePickDate": "Pick due date",
+  "deadlineDateValue": "Due: {date}",
+  "@deadlineDateValue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deadlineRemindLabel": "Remind me",
+  "deadlineDaysBefore": "{count, plural, =0{On the day} =1{1 day before} other{{count} days before}}",
+  "@deadlineDaysBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deadlineConfirm": "Set reminder",
+  "deadlineCreated": "Reminder set.",
+  "deadlineCreateFailed": "Reminder could not be saved.",
+  "deadlinesEmpty": "No upcoming deadlines. Open a receipt or contract and tap the alarm icon.",
+  "deadlineRemindOn": "Reminder: {date}",
+  "@deadlineRemindOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deadlineExpiresOn": "Due date: {date}",
+  "@deadlineExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deadlineSnoozed": "Snoozed for 3 days.",
+  "deadlineDone": "Marked as done."
 }

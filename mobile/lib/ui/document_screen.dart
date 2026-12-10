@@ -6,7 +6,10 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../data/local_store.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../capture/receipt_client.dart';
 import 'bridge_screen.dart';
+import 'deadline_sheet.dart';
+import 'occlusion/occlusion_editor_screen.dart';
 
 /// Pages of one document: image, extracted OCR text and the QR bridge entry point.
 class DocumentScreen extends StatefulWidget {
@@ -22,6 +25,27 @@ class DocumentScreen extends StatefulWidget {
 
 class _DocumentScreenState extends State<DocumentScreen> {
   List<PageRecord>? _pages;
+  bool _parsing = false;
+
+  /// Receipt/contract -> deadline suggestion. Offline/signed out/no match -> the same sheet, empty, for manual entry.
+  Future<void> _scanDeadline() async {
+    final pages = _pages ?? const <PageRecord>[];
+    final locale = Localizations.localeOf(context).languageCode;
+    setState(() => _parsing = true);
+    final suggestion = await ReceiptClient(widget.services.api)
+        .parse(pages.map((p) => p.ocrRawText).join('\n'), locale: locale, today: DateTime.now());
+    if (!mounted) {
+      return;
+    }
+    setState(() => _parsing = false);
+    await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => DeadlineSheet(
+          services: widget.services, documentId: widget.documentId, defaultTitle: widget.title, suggestion: suggestion),
+    );
+  }
 
   @override
   void initState() {
@@ -38,7 +62,15 @@ class _DocumentScreenState extends State<DocumentScreen> {
     final l = AppLocalizations.of(context);
     final pages = _pages;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(title: Text(widget.title), actions: [
+        IconButton(
+          tooltip: l.deadlineScan,
+          icon: _parsing
+              ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.alarm_add_outlined),
+          onPressed: _parsing || pages == null ? null : _scanDeadline,
+        ),
+      ]),
       body: pages == null
           ? const Center(child: CircularProgressIndicator())
           : ListView.separated(
@@ -75,6 +107,13 @@ class _PageCard extends StatelessWidget {
         const SizedBox(height: 12),
         SelectableText(page.ocrRawText.isEmpty ? l.pageNoText : page.ocrRawText),
         const SizedBox(height: 12),
+        FilledButton.tonalIcon(
+          icon: const Icon(Icons.crop_free),
+          label: Text(l.occlusionCreate),
+          onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => OcclusionEditorScreen(services: services, page: page))),
+        ),
+        const SizedBox(height: 8),
         FilledButton.icon(
           icon: const Icon(Icons.qr_code_scanner),
           label: Text(l.pageSendToPc),

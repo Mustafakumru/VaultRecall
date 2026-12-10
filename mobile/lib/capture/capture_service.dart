@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:cunning_document_scanner/cunning_document_scanner.dart';
 import 'package:flutter/services.dart' show PlatformException;
@@ -10,6 +9,7 @@ import 'package:path/path.dart' as p;
 import '../core/uuid_v7.dart';
 import '../data/local_store.dart';
 import '../sync/sync_worker.dart';
+import 'image_size.dart';
 import 'ocr_normalizer.dart';
 
 /// Spec 03 §2.1 output budget.
@@ -102,16 +102,9 @@ class CaptureService {
         localImagePath: page.path, ocrRawText: result.text, ocrBlocks: OcrNormalizer.normalize(boxes, w, h));
   }
 
-  /// Reads the header only (no full decode).
   static Future<(int, int)> _imageSize(String path) async {
-    final buffer = await ui.ImmutableBuffer.fromFilePath(path);
-    final descriptor = await ui.ImageDescriptor.encoded(buffer);
-    try {
-      return (descriptor.width, descriptor.height);
-    } finally {
-      descriptor.dispose();
-      buffer.dispose();
-    }
+    final size = await readImageSize(path) ?? (throw FileSystemException('unreadable image', path));
+    return (size.width.round(), size.height.round());
   }
 
   static Future<void> _deleteQuietly(File f) async {
